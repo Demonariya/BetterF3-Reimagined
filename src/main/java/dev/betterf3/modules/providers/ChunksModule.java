@@ -5,6 +5,8 @@ import dev.betterf3.modules.BaseModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerLevel;
 
+import java.util.StringJoiner;
+
 public final class ChunksModule extends BaseModule {
     public ChunksModule() {
         super("chunks", "Chunks", HudSide.LEFT, 200);
@@ -50,8 +52,13 @@ public final class ChunksModule extends BaseModule {
         }
 
         if (client.levelExtractor != null) {
-            String sectionStats = client.levelExtractor.sectionStatistics();
-            setLineValue("chunk_stats", sectionStats != null ? sectionStats : "Unavailable");
+            StringJoiner sj = new StringJoiner(", ");
+            client.levelExtractor.sectionStatistics((label, unused) -> {
+                if (label != null && !label.isBlank()) {
+                    sj.add(label);
+                }
+            });
+            setLineValue("chunk_stats", sj.length() > 0 ? sj.toString() : "Unavailable");
         } else {
             setLineValue("chunk_stats", "Unavailable");
         }

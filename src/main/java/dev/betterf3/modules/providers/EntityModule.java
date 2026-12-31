@@ -25,19 +25,14 @@ public final class EntityModule extends BaseModule {
         if (client.level == null) {
             setLineValue("total", "0");
             setLineValue("players", "0");
-            setLineValue("rendered", "");
+            setLineValue("rendered", "Unavailable");
             setLineValue("targeted_type", "None");
             return;
         }
         setLineValue("total", String.valueOf(client.level.getEntityCount()));
         setLineValue("players", String.valueOf(client.level.players().size()));
-
-        if (client.levelExtractor != null) {
-            String entityStats = client.levelExtractor.entityStatistics();
-            setLineValue("rendered", entityStats != null ? entityStats : "Unavailable");
-        } else {
-            setLineValue("rendered", "Unavailable");
-        }
+        // LevelExtractor#entityStatistics() was removed in Minecraft 26.4.
+        setLineValue("rendered", "Unavailable");
 
         if (client.particleEngine != null) {
             setLineValue("particles", client.particleEngine.countParticles());
