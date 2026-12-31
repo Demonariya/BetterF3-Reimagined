@@ -4,7 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'BetterF3-Reimagined-26.4-source.zip'
+      - 'src/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
@@ -13,25 +16,20 @@ permissions:
 
 jobs:
   build:
+    name: Build Minecraft 26.4 mod
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
-
-      - name: Extract source archive
-        run: |
-          test -f BetterF3-Reimagined-26.4-source.zip
-          mkdir source
-          unzip -q BetterF3-Reimagined-26.4-source.zip -d source
-          cp -a source/BetterF3-Reimagined/. .
 
       - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '25'
+          cache: gradle
 
-      - name: Set up Gradle
+      - name: Set up Gradle 9.8.0
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.0'
@@ -39,9 +37,16 @@ jobs:
       - name: Build mod
         run: gradle build --no-daemon
 
-      - name: Upload JAR
+      - name: Verify mod JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' -print -quit | grep -q .
+
+      - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: BetterF3-Minecraft-26.4
           path: build/libs/*.jar
           if-no-files-found: error
+          retention-days: 30
