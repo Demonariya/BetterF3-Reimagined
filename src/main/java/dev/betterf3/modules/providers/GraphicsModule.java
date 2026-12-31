@@ -33,16 +33,17 @@ public final class GraphicsModule extends BaseModule {
         setLineValue("sim_dist", client.options.simulationDistance().get() + " chunks");
         setLineValue("clouds", String.valueOf(client.options.cloudStatus().get()));
         setLineValue("vsync", client.options.enableVsync().get() ? "ON" : "OFF");
-        setLineValue("graphics_mode", String.valueOf(client.options.graphicsMode().get()));
+        setLineValue("graphics_mode", client.options.graphicsPreset().get().getSerializedName());
 
         try {
             var device = RenderSystem.getDevice();
-            if (device != null) {
-                setLineValue("api", device.getBackendName() + " " + device.getVersion());
-                setLineValue("renderer", device.getRenderer());
+            if (device != null && device.getDeviceInfo() != null) {
+                var info = device.getDeviceInfo();
+                setLineValue("api", info.backendName() + " " + info.driverInfo());
+                setLineValue("renderer", info.name());
             } else {
-                setLineValue("api", "Unknown");
-                setLineValue("renderer", "Unknown");
+                setLineValue("api", "Unavailable");
+                setLineValue("renderer", "Unavailable");
             }
         } catch (Throwable ignored) {
             setLineValue("api", "Unavailable");

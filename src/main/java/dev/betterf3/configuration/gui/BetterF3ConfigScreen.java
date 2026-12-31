@@ -97,7 +97,7 @@ public final class BetterF3ConfigScreen extends Screen {
         // Footer Save / Done
         this.addRenderableWidget(Button.builder(Component.literal("Save & Close"), btn -> {
                     this.mod.saveConfig();
-                    this.minecraft.setScreen(this.parent);
+                    this.minecraft.gui.setScreen(this.parent);
                 })
                 .bounds(this.width - 116, this.height - 28, 100, 20)
                 .build());
@@ -156,7 +156,7 @@ public final class BetterF3ConfigScreen extends Screen {
 
             this.addRenderableWidget(Button.builder(
                             Component.literal((m.isEnabled() ? "[x] " : "[ ] ") + m.getDisplayName()),
-                            btn -> this.minecraft.setScreen(new ModuleEditorScreen(this, this.mod, m)))
+                            btn -> this.minecraft.gui.setScreen(new ModuleEditorScreen(this, this.mod, m)))
                     .bounds(x, y, nameW, 18)
                     .build());
 
@@ -357,6 +357,6 @@ public final class BetterF3ConfigScreen extends Screen {
     @Override
     public void onClose() {
         this.mod.saveConfig();
-        this.minecraft.setScreen(this.parent);
+        this.minecraft.gui.setScreen(this.parent);
     }
 }

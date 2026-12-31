@@ -166,7 +166,7 @@ public final class ModuleEditorScreen extends Screen {
             this.addRenderableWidget(Button.builder(Component.literal("Duplicate"), btn -> {
                         this.mod.getModuleRegistry().duplicateModule(this.module);
                         this.mod.saveConfig();
-                        this.minecraft.setScreen(this.parent);
+                        this.minecraft.gui.setScreen(this.parent);
                     })
                     .bounds(20, bottomY, 80, 20)
                     .build());
@@ -175,14 +175,14 @@ public final class ModuleEditorScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.literal("Remove"), btn -> {
                     this.mod.getModuleRegistry().removeModule(this.module);
                     this.mod.saveConfig();
-                    this.minecraft.setScreen(this.parent);
+                    this.minecraft.gui.setScreen(this.parent);
                 })
                 .bounds(106, bottomY, 72, 20)
                 .build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Save & Back"), btn -> {
                     this.mod.saveConfig();
-                    this.minecraft.setScreen(this.parent);
+                    this.minecraft.gui.setScreen(this.parent);
                 })
                 .bounds(this.width - 110, bottomY, 90, 20)
                 .build());
@@ -224,6 +224,6 @@ public final class ModuleEditorScreen extends Screen {
     @Override
     public void onClose() {
         this.mod.saveConfig();
-        this.minecraft.setScreen(this.parent);
+        this.minecraft.gui.setScreen(this.parent);
     }
 }

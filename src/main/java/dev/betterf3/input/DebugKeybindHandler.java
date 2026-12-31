@@ -19,7 +19,7 @@ public final class DebugKeybindHandler {
             BetterF3Client mod = BetterF3Client.getInstance();
             if (mod != null) {
                 Minecraft client = Minecraft.getInstance();
-                mod.openConfigScreen(client.screen);
+                mod.openConfigScreen(client.gui.screen());
                 return true;
             }
         }

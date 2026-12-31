@@ -49,10 +49,11 @@ public final class ChunksModule extends BaseModule {
             setLineValue("server_chunks", "Remote / N/A");
         }
 
-        if (client.levelRenderer != null) {
-            setLineValue("chunk_stats", client.levelRenderer.getSectionStatistics());
+        if (client.levelExtractor != null) {
+            String sectionStats = client.levelExtractor.sectionStatistics();
+            setLineValue("chunk_stats", sectionStats != null ? sectionStats : "Unavailable");
         } else {
-            setLineValue("chunk_stats", "");
+            setLineValue("chunk_stats", "Unavailable");
         }
     }
 }

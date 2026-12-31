@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -41,7 +42,7 @@ public final class LocationModule extends BaseModule {
             return;
         }
         BlockPos pos = camera.blockPosition();
-        ChunkPos chunkPos = new ChunkPos(pos);
+        ChunkPos chunkPos = ChunkPos.containing(pos);
 
         setLineValue("dimension", client.level.dimension().identifier().toString());
 
@@ -53,19 +54,31 @@ public final class LocationModule extends BaseModule {
         setLineValue("biome", biomeName);
 
         setLineValue("block_pos", pos.getX() + ", " + pos.getY() + ", " + pos.getZ());
-        setLineValue("current_chunk", chunkPos.x + ", " + chunkPos.z);
-        setLineValue("chunk_coords", "Chunk X=" + chunkPos.x + " Y=" + (pos.getY() >> 4) + " Z=" + chunkPos.z);
+        setLineValue("current_chunk", chunkPos.x() + ", " + chunkPos.z());
+        setLineValue("chunk_coords", "Chunk X=" + chunkPos.x() + " Y=" + (pos.getY() >> 4) + " Z=" + chunkPos.z());
 
         int sky = client.level.getBrightness(LightLayer.SKY, pos);
         int block = client.level.getBrightness(LightLayer.BLOCK, pos);
         int max = client.level.getRawBrightness(pos, 0);
         setLineValue("light", max + " (" + sky + " sky, " + block + " block)");
 
-        DifficultyInstance diff = client.level.getCurrentDifficultyAt(pos);
-        setLineValue("local_difficulty",
-                FormatUtils.formatDouble(diff.getEffectiveDifficulty(), 2)
-                        + " (clamped " + FormatUtils.formatDouble(diff.getSpecialMultiplier(), 2)
-                        + ", day " + (client.level.getDayTime() / 24000L) + ")");
+        long day = client.level.getOverworldClockTime() / 24000L;
+        if (client.hasSingleplayerServer() && client.getSingleplayerServer() != null) {
+            ServerLevel serverLevel = client.getSingleplayerServer().getLevel(client.level.dimension());
+            if (serverLevel != null) {
+                DifficultyInstance diff = serverLevel.getCurrentDifficultyAt(pos);
+                setLineValue("local_difficulty",
+                        FormatUtils.formatDouble(diff.getEffectiveDifficulty(), 2)
+                                + " (clamped " + FormatUtils.formatDouble(diff.getSpecialMultiplier(), 2)
+                                + ", day " + day + ")");
+            } else {
+                setLineValue("local_difficulty",
+                        client.level.getDifficulty().getDisplayName().getString() + " (day " + day + ")");
+            }
+        } else {
+            setLineValue("local_difficulty",
+                    client.level.getDifficulty().getDisplayName().getString() + " (remote, day " + day + ")");
+        }
 
         int surfaceY = client.level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ());
         int motionY = client.level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());

@@ -90,7 +90,7 @@ public final class BetterF3Client implements ClientModInitializer {
     }
 
     public void openConfigScreen(Screen parent) {
-        Minecraft.getInstance().setScreen(new BetterF3ConfigScreen(parent, this));
+        Minecraft.getInstance().gui.setScreen(new BetterF3ConfigScreen(parent, this));
     }
 
     public void onWorldDisconnect() {

@@ -32,10 +32,11 @@ public final class EntityModule extends BaseModule {
         setLineValue("total", String.valueOf(client.level.getEntityCount()));
         setLineValue("players", String.valueOf(client.level.players().size()));
 
-        if (client.levelRenderer != null) {
-            setLineValue("rendered", client.levelRenderer.getEntityStatistics());
+        if (client.levelExtractor != null) {
+            String entityStats = client.levelExtractor.entityStatistics();
+            setLineValue("rendered", entityStats != null ? entityStats : "Unavailable");
         } else {
-            setLineValue("rendered", "");
+            setLineValue("rendered", "Unavailable");
         }
 
         if (client.particleEngine != null) {

@@ -42,13 +42,13 @@ public final class CoordinatesModule extends BaseModule {
         BlockPos pos = camera.blockPosition();
         setLineValue("block", pos.getX() + " " + pos.getY() + " " + pos.getZ());
 
-        ChunkPos chunkPos = new ChunkPos(pos);
+        ChunkPos chunkPos = ChunkPos.containing(pos);
         setLineValue("chunk",
                 (pos.getX() & 15) + " " + (pos.getY() & 15) + " " + (pos.getZ() & 15)
-                        + " in " + chunkPos.x + " " + (pos.getY() >> 4) + " " + chunkPos.z);
+                        + " in " + chunkPos.x() + " " + (pos.getY() >> 4) + " " + chunkPos.z());
 
-        int regionX = chunkPos.x >> 5;
-        int regionZ = chunkPos.z >> 5;
+        int regionX = chunkPos.x() >> 5;
+        int regionZ = chunkPos.z() >> 5;
         setLineValue("region", "r." + regionX + "." + regionZ + ".mca");
 
         Direction facing = camera.getDirection();

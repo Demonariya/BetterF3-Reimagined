@@ -11,17 +11,21 @@ public final class SoundModule extends BaseModule {
 
     @Override
     protected void defineLines() {
-        registerLine("engine", "Sound Engine", true);
+        registerLine("engine", "Sound Channels", true);
+        registerLine("cache", "Sound Cache", false);
         registerLine("mood", "Ambient Mood", false);
     }
 
     @Override
     protected void collectData(Minecraft client) {
         if (client.getSoundManager() != null) {
-            String debug = client.getSoundManager().getDebugString();
-            setLineValue("engine", debug != null && !debug.isBlank() ? debug : "Active");
+            String channels = client.getSoundManager().getChannelDebugString();
+            setLineValue("engine", (channels != null && !channels.isBlank()) ? channels : "Active");
+            String cache = client.getSoundManager().getSoundCacheDebugStats();
+            setLineValue("cache", (cache != null && !cache.isBlank()) ? cache : "");
         } else {
             setLineValue("engine", "Unavailable");
+            setLineValue("cache", "");
         }
 
         if (client.player != null) {
