@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.betterf3.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "DebugScreenOverlayMixin",
+    "KeyboardHandlerMixin",
+    "HudVisibilityMixin",
+    "MinecraftClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "betterf3",
+  "version": "${version}",
+  "name": "BetterF3 Reimagined",
+  "description": "Replaces Minecraft's default F3 debug HUD with a clean, modular, highly customizable, low-overhead overlay.",
+  "authors": [
+    "BetterF3 Reimagined"
+  ],
+  "contact": {
+    "homepage": "https://github.com/TreyRuffy/BetterF3"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.betterf3.core.BetterF3Client"
+    ],
+    "modmenu": [
+      "dev.betterf3.compatibility.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "betterf3.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
+    "java": ">=25"
+  },
+  "recommends": {
+    "fabric-api": ">=0.169.3+26.4"
+  },
+  "suggests": {
+    "modmenu": ">=22.0.0-rc.1"
+  }
+}
