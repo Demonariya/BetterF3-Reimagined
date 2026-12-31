@@ -14,6 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 public final class LocationModule extends BaseModule {
     public LocationModule() {
@@ -29,7 +30,8 @@ public final class LocationModule extends BaseModule {
         registerLine("chunk_coords", "Chunk Coords", false);
         registerLine("light", "Light", false);
         registerLine("local_difficulty", "Local Difficulty", false);
-        registerLine("height", "Height", false);
+        registerLine("height", "Heightmaps", false);
+        registerLine("velocity", "Velocity", false);
     }
 
     @Override
@@ -81,7 +83,13 @@ public final class LocationModule extends BaseModule {
         }
 
         int surfaceY = client.level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ());
-        int motionY = client.level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
-        setLineValue("height", "Y=" + pos.getY() + " | Surface=" + surfaceY + " | Motion=" + motionY);
+        int motionBlockingY = client.level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+        setLineValue("height", "Y=" + pos.getY() + " | Surface=" + surfaceY + " | Motion-Blocking=" + motionBlockingY);
+
+        Vec3 vel = camera.getDeltaMovement();
+        setLineValue("velocity",
+                FormatUtils.formatDouble(vel.x, 3) + ", "
+                        + FormatUtils.formatDouble(vel.y, 3) + ", "
+                        + FormatUtils.formatDouble(vel.z, 3) + " b/t");
     }
 }

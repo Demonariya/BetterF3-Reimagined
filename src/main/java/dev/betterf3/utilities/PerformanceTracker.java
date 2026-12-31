@@ -2,9 +2,11 @@ package dev.betterf3.utilities;
 
 /**
  * Zero-allocation ring buffer tracking real frame times, FPS (current/avg/min/max),
- * and approximate JVM memory allocation rate (MB/s).
+ * and approximate JVM heap allocation rate (MB/s).
  */
 public final class PerformanceTracker {
+    private static final long ALLOC_SAMPLE_INTERVAL_NANOS = 1_000_000_000L; // 1.0 s
+
     private final float[] frameTimesMs;
     private int writeIndex;
     private int sampleCount;
@@ -18,7 +20,7 @@ public final class PerformanceTracker {
 
     private long lastMemSampleNanos;
     private long lastUsedBytes;
-    private double allocationRateMbPerSec;
+    private double allocationRateMbPerSec = -1.0; // -1.0 = still sampling first interval
 
     public PerformanceTracker(int historySize) {
         int size = Math.max(30, historySize);
@@ -74,16 +76,20 @@ public final class PerformanceTracker {
             Runtime rt = Runtime.getRuntime();
             this.lastUsedBytes = rt.totalMemory() - rt.freeMemory();
             this.lastMemSampleNanos = nowNanos;
+            this.allocationRateMbPerSec = -1.0;
             return;
         }
         long elapsedNanos = nowNanos - this.lastMemSampleNanos;
-        if (elapsedNanos >= 500_000_000L) { // Sample every 500 ms
+        if (elapsedNanos >= ALLOC_SAMPLE_INTERVAL_NANOS) {
             Runtime rt = Runtime.getRuntime();
             long usedBytes = rt.totalMemory() - rt.freeMemory();
             long deltaBytes = usedBytes - this.lastUsedBytes;
             if (deltaBytes >= 0L) {
                 double seconds = elapsedNanos / 1_000_000_000.0;
                 this.allocationRateMbPerSec = (deltaBytes / (1024.0 * 1024.0)) / seconds;
+            } else {
+                // GC reclaimed heap during this window; clear stale rate instead of freezing old spike.
+                this.allocationRateMbPerSec = 0.0;
             }
             this.lastUsedBytes = usedBytes;
             this.lastMemSampleNanos = nowNanos;
@@ -138,6 +144,6 @@ public final class PerformanceTracker {
         this.lastFrameTimeMs = 0.0F;
         this.lastMemSampleNanos = 0L;
         this.lastUsedBytes = 0L;
-        this.allocationRateMbPerSec = 0.0;
+        this.allocationRateMbPerSec = -1.0;
     }
 }

@@ -6,6 +6,8 @@ import dev.betterf3.configuration.HudSide;
 import dev.betterf3.modules.BaseModule;
 import net.minecraft.client.Minecraft;
 
+import java.util.Locale;
+
 public final class GraphicsModule extends BaseModule {
     public GraphicsModule() {
         super("graphics", "Graphics", HudSide.LEFT, 500);
@@ -16,7 +18,7 @@ public final class GraphicsModule extends BaseModule {
         registerLine("api", "Graphics API", true);
         registerLine("renderer", "GPU Renderer", true);
         registerLine("resolution", "Display", true);
-        registerLine("graphics_mode", "Graphics", true);
+        registerLine("graphics_mode", "Graphics Preset", true);
         registerLine("render_dist", "Render Distance", true);
         registerLine("sim_dist", "Simulation Distance", true);
         registerLine("clouds", "Clouds", true);
@@ -33,7 +35,12 @@ public final class GraphicsModule extends BaseModule {
         setLineValue("sim_dist", client.options.simulationDistance().get() + " chunks");
         setLineValue("clouds", String.valueOf(client.options.cloudStatus().get()));
         setLineValue("vsync", client.options.enableVsync().get() ? "ON" : "OFF");
-        setLineValue("graphics_mode", client.options.graphicsPreset().get().getSerializedName());
+
+        String rawPreset = client.options.graphicsPreset().get().getSerializedName();
+        String formattedPreset = rawPreset.isEmpty()
+                ? "Unknown"
+                : rawPreset.substring(0, 1).toUpperCase(Locale.ROOT) + rawPreset.substring(1);
+        setLineValue("graphics_mode", formattedPreset);
 
         try {
             var device = RenderSystem.getDevice();

@@ -6,14 +6,21 @@ import dev.betterf3.modules.BaseModule;
 import dev.betterf3.utilities.FormatUtils;
 import net.minecraft.client.Minecraft;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class SystemModule extends BaseModule {
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final Pattern WIN_BUILD_PATTERN = Pattern.compile("\\b10\\.0\\.(\\d+)\\b");
+
     private final int cpuCores = Runtime.getRuntime().availableProcessors();
     private final String javaVersion = System.getProperty("java.version", "unknown");
-    private final String osName = System.getProperty("os.name", "unknown") + " (" + System.getProperty("os.arch", "?") + ")";
+    private final String osDisplay = detectOsDisplayName();
 
     public SystemModule() {
         super("system", "System", HudSide.RIGHT, 500);
@@ -34,7 +41,7 @@ public final class SystemModule extends BaseModule {
     @Override
     protected void collectData(Minecraft client) {
         setLineValue("java", this.javaVersion);
-        setLineValue("os", this.osName);
+        setLineValue("os", this.osDisplay);
         setLineValue("cpu", this.cpuCores + " logical cores");
 
         Runtime rt = Runtime.getRuntime();
@@ -51,8 +58,49 @@ public final class SystemModule extends BaseModule {
 
         BetterF3Client mod = BetterF3Client.getInstance();
         if (mod != null) {
-            setLineValue("mem_rate", FormatUtils.formatDouble(mod.getPerformanceTracker().getAllocationRateMbPerSec(), 1) + " MB/s");
+            double rate = mod.getPerformanceTracker().getAllocationRateMbPerSec();
+            setLineValue("mem_rate", rate >= 0.0 ? (FormatUtils.formatDouble(rate, 1) + " MB/s") : "Sampling...");
         }
         setLineValue("time", LocalTime.now().format(TIME_FMT));
+    }
+
+    /**
+     * Resolves Windows 11 accurately once at startup (build >= 22000), since OpenJDK often
+     * reports os.name="Windows 10" due to legacy manifest compatibility.
+     */
+    private static String detectOsDisplayName() {
+        String name = System.getProperty("os.name", "unknown");
+        String arch = System.getProperty("os.arch", "?");
+        if ("Windows 10".equalsIgnoreCase(name)) {
+            int build = detectWindowsBuildNumber();
+            if (build >= 22000) {
+                return "Windows 11 build " + build + " (" + arch + ")";
+            } else if (build > 0) {
+                return "Windows 10 build " + build + " (" + arch + ")";
+            }
+        }
+        return name + " (" + arch + ")";
+    }
+
+    private static int detectWindowsBuildNumber() {
+        try {
+            Process proc = new ProcessBuilder("cmd", "/c", "ver")
+                    .redirectErrorStream(true)
+                    .start();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    Matcher m = WIN_BUILD_PATTERN.matcher(line);
+                    if (m.find()) {
+                        return Integer.parseInt(m.group(1));
+                    }
+                }
+            }
+            proc.waitFor();
+        } catch (Exception ignored) {
+            // Fall back silently to os.name
+        }
+        return -1;
     }
 }
